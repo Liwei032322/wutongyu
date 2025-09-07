@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>梧桐桐鱼=</title>
+    <style>
+        body {
+            margin: 0;
+            background: #e6f7ff;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        .container {
+            width: 100%;
+            height: 100vh;
+            position: relative;
+        }
+        /* 树木摇摆动画 */
+        @keyframes sway {
+            0%, 100% { transform: rotate(-1deg); }
+            50% { transform: rotate(1deg); }
+        }
+        #tree {
+            animation: sway 12s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+        .floating-text {
+            position: absolute;
+            font-family: "Arial Rounded MT Bold", sans-serif;
+            font-weight: bold;
+            pointer-events: none; /* 文字不影响鼠标交互 */
+            z-index: 10; /* 确保文字在背景之上 */
+        }
+        .fish {
+            transform-origin: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 固定文字（无浮动动画） -->
+        <div class="floating-text" style="top: 15%; left: 15%; font-size: 24px; color: #2D5D2A;">梧</div>
+        <div class="floating-text" style="top: 20%; left: 25%; font-size: 28px; color: #8B4513;">桐</div>
+        <div class="floating-text" style="top: 25%; left: 35%; font-size: 26px; color: #4A7746;">桐</div>
+        <div class="floating-text" style="top: 20%; left: 50%; font-size: 30px; color: #FF6B6B;">鱼</div>
+        <div class="floating-text" style="top: 15%; left: 65%; font-size: 22px; color: #2D5D2A;">天</div>
+        <div class="floating-text" style="top: 25%; left: 75%; font-size: 25px; color: #8B4513;">天</div>
+        <div class="floating-text" style="top: 35%; left: 40%; font-size: 27px; color: #4A7746;">开</div>
+        <div class="floating-text" style="top: 35%; left: 60%; font-size: 29px; color: #FF6B6B;">心</div>
+
+        <svg id="scene" viewBox="0 0 1000 800" width="100%" height="100%">
+            <!-- 背景天空 -->
+            <rect x="0" y="0" width="1000" height="800" fill="#e6f7ff" />
+            
+            <!-- 地面 -->
+            <rect x="0" y="700" width="1000" height="100" fill="#8B5A2B" />
+            
+            <!-- 梧桐树 -->
+            <g id="tree">
+                <!-- 树干 -->
+                <path d="M500,700 C500,600 480,520 490,450 C485,380 510,320 500,250" 
+                      stroke="#8B4513" stroke-width="30" fill="none" />
+                
+                <!-- 树枝 -->
+                <path d="M500,450 C520,430 550,410 580,390" 
+                      stroke="#8B4513" stroke-width="20" fill="none" />
+                <path d="M500,380 C480,360 450,340 420,320" 
+                      stroke="#8B4513" stroke-width="18" fill="none" />
+                <path d="M500,320 C510,300 530,280 550,260" 
+                      stroke="#8B4513" stroke-width="15" fill="none" />
+                
+                <!-- 细枝 -->
+                <path d="M580,390 C600,380 620,370 640,360" 
+                      stroke="#8B4513" stroke-width="12" fill="none" />
+                <path d="M420,320 C400,310 380,300 360,290" 
+                      stroke="#8B4513" stroke-width="10" fill="none" />
+                
+                <!-- 树叶 -->
+                <ellipse cx="630" cy="300" rx="90" ry="80" fill="#4A7746" />
+                <ellipse cx="660" cy="270" rx="60" ry="50" fill="#70A86C" />
+                <ellipse cx="600" cy="330" rx="60" ry="50" fill="#70A86C" />
+                
+                <ellipse cx="370" cy="260" rx="80" ry="70" fill="#4A7746" />
+                <ellipse cx="340" cy="230" rx="50" ry="40" fill="#70A86C" />
+                <ellipse cx="400" cy="290" rx="50" ry="40" fill="#70A86C" />
+                
+                <ellipse cx="500" cy="200" rx="80" ry="70" fill="#4A7746" />
+                <ellipse cx="520" cy="170" rx="50" ry="40" fill="#70A86C" />
+                <ellipse cx="480" cy="230" rx="50" ry="40" fill="#70A86C" />
+            </g>
+            
+            <!-- 鱼群容器 -->
+            <g id="fishGroup"></g>
+        </svg>
+    </div>
+
+    <script>
+        // 鱼的颜色数组
+        const fishColors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8'];
+        const svgNS = "http://www.w3.org/2000/svg";
+        const fishGroup = document.getElementById('fishGroup');
+        const sceneWidth = 1000;
+        const sceneHeight = 800;
+
+        // 创建一条鱼
+        function createFish() {
+            // 随机属性
+            const size = Math.random() * 12 + 6;
+            const color = fishColors[Math.floor(Math.random() * fishColors.length)];
+            let x = Math.random() * sceneWidth;
+            let y = Math.random() * 500 + 100;
+            const speed = Math.random() * 2 + 0.5;
+            let direction = Math.random() > 0.5 ? 1 : -1;
+
+            // 创建鱼元素
+            const fish = document.createElementNS(svgNS, 'g');
+            fish.setAttribute('class', 'fish');
+
+            // 鱼身体
+            const body = document.createElementNS(svgNS, 'ellipse');
+            body.setAttribute('cx', 0);
+            body.setAttribute('cy', 0);
+            body.setAttribute('rx', size);
+            body.setAttribute('ry', size * 0.6);
+            body.setAttribute('fill', color);
+            fish.appendChild(body);
+
+            // 鱼尾
+            const tail = document.createElementNS(svgNS, 'polygon');
+            const tailPoints = [
+                -size, 0,
+                -size * 1.5, -size * 0.4,
+                -size * 1.5, size * 0.4
+            ];
+            tail.setAttribute('points', tailPoints.join(','));
+            tail.setAttribute('fill', shadeColor(color, -30));
+            fish.appendChild(tail);
+
+            // 鱼眼
+            const eye = document.createElementNS(svgNS, 'circle');
+            eye.setAttribute('cx', size * 0.7);
+            eye.setAttribute('cy', -size * 0.2);
+            eye.setAttribute('r', size * 0.15);
+            eye.setAttribute('fill', 'white');
+            fish.appendChild(eye);
+
+            const pupil = document.createElementNS(svgNS, 'circle');
+            pupil.setAttribute('cx', size * 0.8);
+            pupil.setAttribute('cy', -size * 0.2);
+            pupil.setAttribute('r', size * 0.08);
+            pupil.setAttribute('fill', 'black');
+            fish.appendChild(pupil);
+
+            // 添加到鱼群
+            fishGroup.appendChild(fish);
+
+            // 鱼游动动画
+            function animate() {
+                x += speed * direction;
+
+                // 边界处理
+                if (x < -size * 2) x = sceneWidth + size * 2;
+                else if (x > sceneWidth + size * 2) x = -size * 2;
+
+                // 随机上下浮动
+                if (Math.random() < 0.02) {
+                    y += (Math.random() - 0.5) * 8;
+                    if (y < 50) y = 50;
+                    if (y > 600) y = 600;
+                }
+
+                // 随机转向
+                if (Math.random() < 0.005) direction *= -1;
+
+                // 应用变换
+                fish.setAttribute('transform', `translate(${x}, ${y}) scale(${direction}, 1)`);
+                requestAnimationFrame(animate);
+            }
+
+            animate();
+        }
+
+        // 调整颜色明暗度
+        function shadeColor(color, percent) {
+            let R = parseInt(color.substring(1, 3), 16);
+            let G = parseInt(color.substring(3, 5), 16);
+            let B = parseInt(color.substring(5, 7), 16);
+
+            R = parseInt(R * (100 + percent) / 100);
+            G = parseInt(G * (100 + percent) / 100);
+            B = parseInt(B * (100 + percent) / 100);
+
+            R = Math.max(0, Math.min(255, R));
+            G = Math.max(0, Math.min(255, G));
+            B = Math.max(0, Math.min(255, B));
+
+            const toHex = (c) => c.toString(16).padStart(2, '0');
+            return `#${toHex(R)}${toHex(G)}${toHex(B)}`;
+        }
+
+        // 创建30条鱼
+        for (let i = 0; i < 30; i++) {
+            createFish();
+        }
+    </script>
+</body>
+</html>
